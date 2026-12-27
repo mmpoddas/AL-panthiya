@@ -9,6 +9,13 @@ Compose UI + flowing water animation + daily counter (SharedPreferences වල�
 
 ## 2. Release APK එක හදන්න
 
+### 0. GitHub Actions එකෙන් (APK එක cloud එකේ build වෙනවා)
+1. මේ changes ඔක්කොම `main` branch එකට push කරන්න (GitHub repo එකකට).
+2. GitHub -> **Actions** tab -> **Build Release APK** workflow එක automatic run වෙනවා (හෝ "Run workflow" ඔබන්න).
+3. Build ඉවර වුණාම **Releases** page එකේ `app-release.apk` එක download කරන්න.
+
+> ඔයාගේම key එකකින් sign කරන්න නම් repo **Settings > Secrets** වල `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` දාන්න. නැත්නම් workflow එක temporary key එකකින් sign කරනවා (install වෙනවා, ඒත් update දෙන්න ඒ key එකම ඕනි).
+
 ### A. Android Studio එකෙන් (ලේසිම)
 1. **Build > Generate Signed App Bundle / APK...**
 2. **APK** තෝරන්න -> **Next**
