@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -59,3 +62,11 @@ jobs:
           name: water-reminder-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Water Reminder v1.0.${{ github.run_number }}
+          body: "වතුර බොන්න app එකේ release APK එක. පහළ ඇති app-release.apk එක download කරලා phone එකේ install කරන්න."
+          files: app/build/outputs/apk/release/*.apk
