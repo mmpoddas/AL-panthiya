@@ -1,0 +1,61 @@
+name: Build Release APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > water-release.jks
+            echo "storeFile=water-release.jks" > key.properties
+            echo "storePassword=$STORE_PASSWORD" >> key.properties
+            echo "keyAlias=$KEY_ALIAS" >> key.properties
+            echo "keyPassword=$KEY_PASSWORD" >> key.properties
+            echo "Using keystore from repository secrets."
+          else
+            keytool -genkeypair -v -keystore water-release.jks -keyalg RSA -keysize 2048 \
+              -validity 10000 -alias water \
+              -storepass water12345 -keypass water12345 \
+              -dname "CN=Water Reminder, OU=App, O=Panthiya, L=Colombo, C=LK"
+            echo "storeFile=water-release.jks" > key.properties
+            echo "storePassword=water12345" >> key.properties
+            echo "keyAlias=water" >> key.properties
+            echo "keyPassword=water12345" >> key.properties
+            echo "::warning::No RELEASE_KEYSTORE_BASE64 secret found. Signed with a temporary key: installable, but keep the same keystore for future updates (add the secrets)."
+          fi
+
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: water-reminder-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
